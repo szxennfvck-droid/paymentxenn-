@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment szxenn</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f3f4f6;
+            position: relative;
+        }
+
+        .payment-card {
+            transition: all 0.3s ease;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+        }
+
+        .payment-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .payment-card.selected {
+            border-color: #4f46e5;
+            background-color: #eef2ff;
+        }
+
+        .qris-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .qris-container {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 0 20px rgba(79, 70, 229, 0.5);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+
+        .qris-image {
+            max-width: 80%;
+            height: auto;
+            margin: 0 auto;
+        }
+
+        #paymentInfo {
+            border: 1px solid #d1d5db;
+        }
+
+        .contact-button {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: linear-gradient(to right, #4f46e5, #7c3aed);
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 1rem;
+            z-index: 10;
+        }
+
+        .contact-button:hover {
+            background: linear-gradient(to right, #4338ca, #6d28d9);
+        }
+
+        .profile-picture {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid #4f46e5;
+            object-fit: cover;
+        }
+
+        .container {
+            margin-top: 4rem;
+            padding: 1rem;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <img src="https://files.catbox.moe/e5afzj.jpeg" alt="Profile Picture" class="profile-picture">
+    <button class="contact-button" onclick="contactOwner()">Contact Owner</button>
+    <div class="container w-full max-w-md bg-white rounded-xl shadow-lg overflow-hidden">
+        <div class="bg-gradient-to-r from-indigo-600 to-purple-600 p-6 text-white">
+            <h1 class="text-2xl font-bold">Payment szxenn</h1>
+            <p class="text-indigo-100">@szxenn</p>
+        </div>
+        
+        <div class="p-6">
+            <div class="mb-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-3">Silahkan pilih metode pembayaran</h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="payment-card p-4 rounded-lg bg-white hover:bg-gray-50" onclick="selectPayment('dana')">
+                        <div class="flex items-center justify-center mb-2">
+                            <img src="https://files.catbox.moe/9ozprx.jpg" alt="Dana payment" class="h-12 w-12 object-contain" />
+                        </div>
+                        <p class="text-center font-medium">Dana</p>
+                    </div>
+                    
+                    <div class="payment-card p-4 rounded-lg bg-white hover:bg-gray-50" onclick="selectPayment('gopay')">
+                        <div class="flex items-center justify-center mb-2">
+                            <img src="https://files.catbox.moe/3gig7z.jpg" alt="GoPay payment" class="h-12 w-12 object-contain" />
+                        </div>
+                        <p class="text-center font-medium">Gopay</p>
+                    </div>
+                    
+                    <div class="payment-card p-4 rounded-lg bg-white hover:bg-gray-50 col-span-2" onclick="selectPayment('qris')">
+                        <div class="flex items-center justify-center mb-2">
+                            <img src="https://files.catbox.moe/iztbgc.jpeg" alt="QRIS" class="h-24 w-24 object-contain" />
+                        </div>
+                        <p class="text-center font-medium">QRIS</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="paymentInfo" class="hidden bg-gray-50 rounded-lg p-4 mt-4 transition-all duration-300">
+                <!-- Payment details will be displayed here -->
+            </div>
+        </div>
+    </div>
+    
+    <div id="qrisOverlay" class="qris-overlay" style="display:none">
+        <div class="qris-container">
+            <span class="close-btn" onclick="document.getElementById('qrisOverlay').style.display='none'">×</span>
+            <img src="https://files.catbox.moe/gjjaaf.jpg" alt="QRIS Payment" class="qris-image">
+        </div>
+    </div>
+    
+    <script>
+        function selectPayment(method) {
+            const paymentInfo = document.getElementById('paymentInfo');
+            paymentInfo.classList.remove('hidden');
+            
+            let paymentDetails = '';
+            
+            if (method === 'dana') {
+                paymentDetails = `
+                    <h3 class="text-lg font-bold text-center text-indigo-700 mb-3">Dana Payment Details</h3>
+                    <div class="bg-white p-4 rounded-lg shadow-sm mb-3">
+                        <p class="text-gray-600 mb-1">Payment via Dana</p>
+                        <p class="font-mono bg-gray-100 p-2 rounded text-center">085274198259</p>
+                        <p class="text-xs text-gray-500 mt-2 text-center">Di harapkan jangan sampai salah transfer!</p>
+                    </div>
+                `;
+            } else if (method === 'gopay') {
+                paymentDetails = `
+                    <h3 class="text-lg font-bold text-center text-indigo-700 mb-3">GoPay Payment Details</h3>
+                    <div class="bg-white p-4 rounded-lg shadow-sm mb-3">
+                        <p class="text-gray-600 mb-1">Payment via GoPay</p>
+                        <p class="font-mono bg-gray-100 p-2 rounded text-center">085274198259</p>
+                        <p class="text-xs text-gray-500 mt-2 text-center">Di harapkan jangan sampai salah transfer!</p>
+                    </div>
+                `;
+            } else if (method === 'qris') {
+                paymentDetails = `
+                    <h3 class="text-lg font-bold text-center text-indigo-700 mb-3">QRIS Payment Details</h3>
+                    <div class="flex flex-col items-center">
+                        <p class="text-gray-600 mb-2">Download dan Scan QR di bawah:</p>
+                        <img src=vn"https://files.catbox.moe/iztbgc.jpeg" class="qris-image">
+                        <p class="text-xs text-gray-500 mt-2">Di harapkan jangan sampai salah transfer!</p>
+                    </div>
+                `;
+            }
+            
+            paymentInfo.innerHTML = `
+                <div class="animate-fade-in">
+                    ${paymentDetails}
+                </div>`;
+        }
+
+        function contactOwner() {
+            const phoneNumber = "https://wa.me/+6281263405745"; // Replace with the actual phone number
+            const message = "Hello, I would like to inquire about your services.";
+            const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+        
+        function closeQRIS() {
+            document.getElementById('qrisOverlay').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
